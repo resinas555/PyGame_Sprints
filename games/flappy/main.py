@@ -1,0 +1,167 @@
+import pygame
+import random
+import os
+
+
+from common.colors import *
+from coommon.constants import *
+from common.ui import draw_score, draw_paused, draw_start_msg
+
+def run_flappy(screen):
+
+    clock = pyagme.time.Clock()
+
+    base = os.path.abspath(os.path.join(os.path.dirname(_file_), "../../assets/flappy"))
+
+    bg = pygame.image.load(os.path.join(base, "bg.png")). convert()
+    bg = pygame.trasnform.smoothscale(bg,(width, height))
+
+    bird_img = pygame.image.load(os.path.join(base,"bird.png")).convert_alpha()
+
+    bird_img = pygame.transform.smoothscale(bird_img,(40,40))
+
+    bird_w, bird_h = bird_img.get_size()
+
+    bird_y = height//2
+    velocity = 0
+    gravity = 0.5
+
+    pipe_width = 60
+
+    speed = 2
+    timer = 0 
+    score = 0
+    started = False
+
+    crashed = Falsecrash_time = 0 
+    paused = False
+
+    def create_pipe(x):
+        min_gap - bird_h + 65
+        max_gap = 180
+        gap = random.randint(min_gap, max_gap
+        )
+        top = random.randint(50, height - gap - 50)
+        return [x, top, gap]
+
+    pipes = []
+    for i in range(3):
+        pipes.append(create_pipe(width + i*200))
+
+        gradient = pyga,e.Surface((width, height), pygame.SRCALPHA)
+        for y in range(height):
+            alpha = int (120 * (y/ height))
+            pygame.draw.line(gradient, (255, 255, 255, alpha), (0, y), (width, y))
+        vignette = pygame.Surface((width, height), pygame.SRCALPHA)
+        max_radius = ma(width, height)
+        for radius in range(0, max_radius, 12):
+            alpha = int(100 * (radius / max_radius))
+            pygame.draw.circle(vignette, (0, 0, 0, alpha), (width // 2, height // 2), radius)
+
+        running = True
+        while running:
+            screen.blit(bg, (0,0))
+            screen.blit(gradient, (0, 0))
+
+        cloud_shapes = [
+            (60, 50, 160, 44),
+            (240, 40, 140, 38),
+            (440, 70, 130, 34),
+        ]
+        for cx, cy, cw, ch in cloud_shapes:
+            pygame.draw.ellipse(screen, (245, 247, 255, 220), (cx, cy, cw, ch))
+            pygame.draw.ellipse(screen, (255, 255, 255, 180), (cx + 10, cy + 10, cw - 30, ch - 16))
+        
+        pygame.draw.line(screen, (145, 147, 155, 130), (0, height - 56), (width, height - 56), 3)
+
+        screen.blit(vignette, (0,0))
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                return "quit"
+
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_p:
+                    paused = not paused
+
+                if not started: 
+                    started = True
+
+                if event.key == pygame.K_ESCAPE:
+                    return "menu"
+
+                if event.key == pygame.K_SPACE and not crashed and not pused:
+                    velocity = -6
+
+         if started and not crashed and not paused:
+                velocity += gravity
+                birdy_y += velocity
+
+            timer += 1
+            if timer % 60 == 0:
+                speed += 0.03
+
+        bird_rect = pygame.Rect(100, int(bird_y), bird_w, bird_h)
+        bird_rect = bird_rect.inflate(-16, -16)
+        offset = (bird_h - bird_rect.height) // 2
+
+        for pipe in pipes[:]:
+            if started and not crashed and not paused:
+                pipe[0] -= speed
+
+                top_rect = pygame.Rect(pipe[0], 0, pipe_width, pipe [1])
+                bottom_rect = pygame.Rect(pipe[0], pipe [1] + pipe [2], pipe_width, height)
+
+                pipe_color = (70, 140, 70)
+                pipe_dark = (50, 100, 50)
+                pipe_highlight = (120, 200, 120)
+
+                pygame.draw.rect(screen, pipe_color, top_rect, border_radius=10)
+                pygame.draw.rect(screen, pipe_color, bottom_rect, border_radius=10)
+                cap_height = 12
+                pygame.draw.rect(screen, pipe_dark, (pipe[0]-2, pipe[1]-cap_height, pipe_width+4, cap_height), border_radius=8)
+                pygame.draw.rect(screen, pipe_dark, (pipe[0]-2, pipe[1]+pipe[2], pipe_width+4, cap_height), border_radius=8)
+
+
+                pygame.draw.react(screen, pipe_highlight, (pipe[0]+10, 16, 12, pipe[1]-16), border_radius=6)
+                pygame.draw.react(screen, pipe_highlight, (pipe[0]+10, pipe[1]+pipe[2]+6, 12, height - (pipe[1]+pipe[2]+6)), border_radius=6)
+
+
+                if not crashed and not paused and (bird_rect.colliderect(top_rect) or bird_rect.colliderect(bottom_rect)):
+                    crashed = True
+                    crash_time = pygame.time.get_ticks()
+
+
+                  if pipe[0] < -pipe_width and not crashed and not paused:
+                    pipes.remove(pipe)
+                    pipes.append(create_pipe(width))
+                    score += 1
+
+
+
+            if started and not crashed and not paused:
+                if bird_rect.bottom > height or bird_rect.top < 0:
+                    crashed = True
+                    crash_time = pygame.time.get_ticks()
+
+
+            screen.blit(bird_img, (bird_rect.x - offset, bird_rect.y - offset))
+
+
+            draw_score(screen, score)
+
+
+            if paused:
+                draw_paused(screen)
+
+
+            if not started:
+                draw_start_msg(screen)
+
+
+            if crashed:
+                if pygame.time.get_ticks() - crash_time > 1000:
+                    return "menu"
+                    
+            pygame.display.update()
+            clock.tick(fps)
